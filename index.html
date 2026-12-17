@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Countercall — Voice orders for small sellers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141014;color:#F5EDE4;font-family:"Inter Tight",system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.mono{font-family:"JetBrains Mono",monospace}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{border-right:1px solid #33262E;padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.04em}.logo span{color:#F22F46}.tag{color:#A79A93;font-size:13px;line-height:1.4}
+nav{display:grid;gap:8px}nav button,.ghost{background:transparent;color:#F5EDE4;border:1px solid transparent;border-radius:10px;padding:12px;text-align:left;font-weight:600}
+nav button.active{background:#1D171C;border-color:#33262E}nav button:hover,.ghost:hover{border-color:#33262E}
+.agent{margin-top:auto;background:#1D171C;border:1px solid #33262E;border-radius:12px;padding:14px;font-size:13px;color:#A79A93}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ECF8E;margin-right:7px}
+main{padding:22px;min-width:0}.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:34px;letter-spacing:-.04em;margin:0}
+.chip,.pill{border:1px solid #33262E;background:#1D171C;border-radius:999px;padding:8px 12px;font-size:13px}
+.pill{color:#fff;border-color:#F22F46}.pill i{display:inline-block;width:8px;height:8px;background:#F22F46;border-radius:50%;margin-right:7px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}.spacer{flex:1}.search{background:#1D171C;border:1px solid #33262E;color:#F5EDE4;border-radius:10px;padding:11px 13px;min-width:210px}
+.primary{background:#F22F46;color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:700}.secondary{background:#241B21;color:#F5EDE4;border:1px solid #33262E;border-radius:9px;padding:8px 11px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.card,.panel{background:#1D171C;border:1px solid #33262E;border-radius:12px;padding:16px}
+.kpis small,.label{color:#A79A93;text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:700}.kpis b{display:block;font-size:28px;margin-top:6px}.amber{color:#E8A33D}.mint{color:#3ECF8E}.coral{color:#F22F46}.muted{color:#A79A93}
+.board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}.col{min-height:420px}.col h3{margin:2px 0 14px;font-size:15px}.count{float:right;color:#A79A93}
+.order{background:#241B21;border:1px solid #3A2B34;border-radius:12px;padding:14px;margin-bottom:12px;cursor:grab}.order:hover{border-color:#F22F46}
+.order header{display:flex;justify-content:space-between;gap:8px}.order p{margin:8px 0;color:#D8CCC2;font-size:14px;line-height:1.45}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.conf{color:#3ECF8E;border:1px solid #245C43;border-radius:999px;padding:3px 8px;font-size:12px}
+.livebar{margin-top:14px;display:flex;align-items:center;gap:16px}.livebar canvas{width:220px;height:42px}
+.view{display:none}.view.active{display:block}.split{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:18px}
+.turn{padding:13px;border-left:3px solid #33262E;margin:10px 0;background:#191218;border-radius:0 10px 10px 0;cursor:pointer}.turn.agentturn{border-color:#F22F46}.turn.current{outline:1px solid #E8A33D}
+.turn small{color:#A79A93}.lineitem{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #33262E}
+.stepper button{width:28px;height:28px;border-radius:8px;border:1px solid #33262E;background:#241B21;color:#fff}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #33262E;font-size:14px}th{color:#A79A93;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.soldout{opacity:.42}.toggle{border:1px solid #33262E;background:#241B21;color:#F5EDE4;border-radius:999px;padding:6px 10px}.toggle.on{border-color:#3ECF8E;color:#3ECF8E}
+select,.price{background:#241B21;color:#F5EDE4;border:1px solid #33262E;border-radius:8px;padding:8px}.price{width:92px}
+.toast{position:fixed;right:20px;bottom:84px;background:#F5EDE4;color:#141014;padding:13px 16px;border-radius:10px;font-weight:700;opacity:0;transform:translateY(8px);transition:.25s;z-index:5}.toast.show{opacity:1;transform:none}
+.bottomnav{display:none}footer{color:#A79A93;font-size:13px;padding:24px 0 70px}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{display:none}main{padding:16px 14px 86px}.kpis{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.board{grid-template-columns:repeat(4,82vw)}
+.bottomnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:10px;right:10px;bottom:10px;background:#1D171C;border:1px solid #33262E;border-radius:14px;padding:6px;z-index:4}
+.bottomnav button{background:transparent;border:0;color:#A79A93;padding:11px 4px;font-weight:700}.bottomnav button.active{color:#fff}.livebar{flex-wrap:wrap}}
+</style></head><body>
+<div class="app"><aside>
+<div><div class="logo">Counter<span>call</span></div><p class="tag">A phone counter for small sellers. Customers call. The agent takes the order. You watch it land.</p></div>
+<nav id="nav"><button data-view="orders" class="active">▦&nbsp; Live Orders</button><button data-view="call">◉&nbsp; Live Call</button><button data-view="catalogue">☰&nbsp; Catalogue &amp; Delivery</button></nav>
+<div class="agent"><span class="dot"></span><b style="color:#F5EDE4">Agent answering</b><br>English + Pidgin<br><span class="mono" id="callsToday">18 calls today</span><br><br><span class="label">Sample orders · demo data</span></div>
+</aside>
+<main>
+<section class="view active" id="view-orders">
+<div class="top"><h1>Live Orders</h1><span class="chip mono">☎ +234 800 COUNTER</span><span class="pill"><i></i>LIVE CALL <span class="mono" id="timer">02:41</span></span><span class="spacer"></span>
+<input class="search" id="search" placeholder="Search caller, item, area…"><button class="primary" id="simulate">Simulate new call</button></div>
+<div class="kpis"><div class="card"><small>Orders today</small><b id="kOrders">24</b></div><div class="card"><small>Revenue today</small><b class="amber" id="kRevenue">₦186,400</b></div><div class="card"><small>Avg call length</small><b>3:09</b></div><div class="card"><small>Handed to human</small><b>2</b></div></div>
+<div class="board" id="board"></div>
+<div class="panel livebar"><div><span class="label">Live call · Amara O.</span><div id="liveLine">“Two large jollof, extra chicken, no pepper soup today.”</div></div><canvas id="wave" width="440" height="84"></canvas><span class="spacer"></span><button class="primary" data-goto="call">Open call →</button></div>
+</section>
+
+<section class="view" id="view-call">
+<div class="top"><h1>Live Call</h1><span class="pill"><i></i>AMARA O. · <span class="mono" id="timer2">02:41</span></span><span class="chip">3rd order · Lekki Phase 1</span><span class="spacer"></span><span class="chip mono">+234 803 ••• 4417</span></div>
+<div class="split"><div class="panel"><span class="label">Transcript · click a turn</span><div id="transcript"></div>
+<div class="row" style="margin-top:16px"><button class="secondary" id="mute">Mute agent</button><button class="secondary" id="takeover">Take over call</button><button class="primary" id="endcall">End call</button><label class="muted"><input type="checkbox" id="sms" checked> Send SMS summary</label></div></div>
+<div class="panel"><span class="label">Order being built</span><div id="built"></div>
+<div class="lineitem"><span>Subtotal</span><b class="mono" id="subtotal"></b></div>
+<div class="lineitem"><span>Delivery · Lekki Phase 1</span><b class="mono">₦1,500</b></div>
+<div class="lineitem"><span><b>Total · pay on delivery</b></span><b class="mono amber" id="total" style="font-size:22px"></b></div>
+<p class="label">Readback checklist</p><p id="checklist">✓ Item &nbsp; ✓ Price &nbsp; ✓ Address &nbsp; ✓ Payment</p>
+<p class="amber" id="confidence">⚠ Low confidence: did caller say 2 or 3 drinks? <button class="secondary" id="fixqty">Use 2</button></p>
+<label class="label">Delivery slot</label><br><select id="slot"><option>Today · 7:30–8:00pm</option><option>Today · 8:00–8:30pm</option><option>Tomorrow · 12:30pm</option></select>
+<button class="primary" id="confirmBuilt" style="width:100%;margin-top:16px">Confirm order</button></div></div>
+</section>
+
+<section class="view" id="view-catalogue">
+<div class="top"><h1>Catalogue &amp; Delivery</h1><span class="chip">Agent only sells what is in stock</span><span class="spacer"></span><button class="primary" id="addItem">+ Add item</button></div>
+<div class="split"><div class="panel"><div class="row" id="cats"><button class="secondary">Food</button><button class="secondary">Drinks</button><button class="secondary">Extras</button></div>
+<table><thead><tr><th>Item</th><th>Price</th><th>Stock</th><th>Prep</th><th>Suggest</th></tr></thead><tbody id="catalogue"></tbody></table></div>
+<div><div class="panel"><span class="label">Delivery queue</span><div id="queue"></div>
+<p class="muted">Lekki Phase 1 ₦1,500 · Victoria Island ₦2,000 · Ikoyi ₦2,200</p></div>
+<div class="panel" style="margin-top:14px"><span class="label">Agent settings</span>
+<p>Voice <select><option>Warm female</option><option>Calm male</option></select></p>
+<p>Language <select id="lang"><option>English + Pidgin</option><option>English</option><option>Yoruba</option></select></p>
+<p>Hours <select><option>9am–10pm daily</option><option>24 hours</option></select></p>
+<p class="muted" id="greeting">“Hello, welcome to Drake's Store. Wetin you wan order today?”</p>
+<button class="secondary" id="playGreeting">▶ Play greeting</button></div></div></div>
+</section>
+<footer>Countercall · Built for Twilio Voice AI Hackathon · Builder: Drake (@drakegmi) · Sample orders shown — connect Twilio Conversation Relay via <span class="mono">server/</span> for live calls.</footer>
+</main></div>
+<nav class="bottomnav" id="bottomnav"><button data-view="orders" class="active">▦ Orders</button><button data-view="call">◉ Call</button><button data-view="catalogue">☰ Catalogue</button></nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const naira=n=>'₦'+n.toLocaleString('en-NG');
+let orders=[
+{id:'#1048',name:'Amara O.',phone:'+234 803 ••• 4417',items:'2× Jollof Rice (Large), 1× Extra Chicken, 2× Zobo',total:18700,area:'Lekki Phase 1',ago:'now',status:'New',conf:98},
+{id:'#1047',name:'Tunde B.',phone:'+234 705 ••• 9021',items:'1× Egusi + Pounded Yam, 1× Malt',total:9400,area:'Victoria Island',ago:'4m',status:'New',conf:91},
+{id:'#1046',name:'Chiamaka N.',phone:'+234 816 ••• 7780',items:'3× Shawarma (Chicken), 3× Coke',total:16500,area:'Ikoyi',ago:'11m',status:'Confirmed'},
+{id:'#1045',name:'Ibrahim S.',phone:'+234 902 ••• 3310',items:'1× Fried Rice, 2× Turkey, 1× Water',total:12800,area:'Lekki Phase 1',ago:'18m',status:'Preparing'},
+{id:'#1044',name:'Funke A.',phone:'+234 813 ••• 6654',items:'2× Amala + Ewedu, 1× Assorted Meat',total:11000,area:'Victoria Island',ago:'26m',status:'Out'}];
+const cols=['New','Confirmed','Preparing','Out'], labels={Out:'Out for delivery'};
+let catalogue=[
+{name:'Jollof Rice (Large)',price:6500,stock:true,prep:'15m',suggest:true},
+{name:'Egusi + Pounded Yam',price:8200,stock:true,prep:'20m',suggest:true},
+{name:'Chicken Shawarma',price:4500,stock:true,prep:'10m',suggest:false},
+{name:'Pepper Soup (Goat)',price:7000,stock:false,prep:'25m',suggest:false},
+{name:'Zobo (50cl)',price:1200,stock:true,prep:'2m',suggest:true},
+{name:'Extra Chicken',price:2500,stock:true,prep:'5m',suggest:true}];
+let built=[{name:'Jollof Rice (Large)',qty:2,price:6500},{name:'Extra Chicken',qty:1,price:2500},{name:'Zobo (50cl)',qty:2,price:1200}];
+let turns=[
+['00:12','Caller','Hello, abeg I wan order jollof. Two large ones.'],
+['00:19','Countercall AI','Welcome to Drake\u2019s Store. Two large jollof — make I add extra chicken?'],
+['00:31','Caller','Yes, one extra chicken. And two zobo, cold one.'],
+['00:42','Countercall AI','Got it. Delivery na Lekki Phase 1, abi? Total with delivery na ₦18,700, pay on delivery.'],
+['00:55','Caller','Correct. No pepper soup today, I don tire.']];
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function show(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
+$$('#nav button,#bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));window.scrollTo({top:0,behavior:'smooth'})}
+$$('#nav button,#bottomnav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g)show(g.dataset.goto)});
+function renderBoard(){const q=($('#search').value||'').toLowerCase();
+$('#board').innerHTML=cols.map(c=>{const list=orders.filter(o=>o.status===c&&JSON.stringify(o).toLowerCase().includes(q));
+return `<div class="col" data-col="${c}"><h3>${labels[c]||c}<span class="count">${list.length}</span></h3>${list.map(o=>`
+<article class="order" draggable="true" data-id="${o.id}"><header><b class="mono">${o.id}</b><span class="muted">${o.ago}</span></header>
+<p><b>${o.name}</b> · <span class="mono">${o.phone}</span><br>${o.items}</p>
+<div class="row between"><b class="amber mono">${naira(o.total)}</b><span class="muted">${o.area}</span></div>
+${o.conf?`<p><span class="conf">Agent ${o.conf}% sure</span></p>`:''}
+<div class="row" style="margin-top:10px">${o.status==='New'?`<button class="primary" data-act="confirm" data-id="${o.id}">Confirm</button><button class="secondary" data-act="callback" data-id="${o.id}">Call back</button>`
+:o.status!=='Out'?`<button class="secondary" data-act="advance" data-id="${o.id}">Advance →</button>`:`<span class="mint">Rider assigned · 18 min</span>`}
+<button class="ghost" data-act="open" data-id="${o.id}">Transcript</button></div></article>`).join('')||'<p class="muted">No orders here.</p>'}</div>`}).join('');
+$$('.order').forEach(card=>{card.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',card.dataset.id))});
+$$('.col').forEach(col=>{col.addEventListener('dragover',e=>e.preventDefault());
+col.addEventListener('drop',e=>{e.preventDefault();const o=orders.find(x=>x.id===e.dataTransfer.getData('text/plain'));
+if(o){o.status=col.dataset.col;renderBoard();renderQueue();toast(o.id+' moved to '+(labels[o.status]||o.status))}})});
+$$('[data-act]').forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.id===b.dataset.id);
+if(b.dataset.act==='open')show('call');
+if(b.dataset.act==='callback')toast('Calling '+o.name+' back…');
+if(b.dataset.act==='confirm'){o.status='Confirmed';delete o.conf;toast(o.id+' confirmed · SMS summary sent')}
+if(b.dataset.act==='advance'){o.status=cols[cols.indexOf(o.status)+1];toast(o.id+' → '+(labels[o.status]||o.status))}
+renderBoard();renderQueue()})}
+$('#search').oninput=renderBoard;
+let sim=0;$('#simulate').onclick=()=>{sim++;const names=['Zainab K.','Emeka O.','Bola T.','Sade M.'];
+orders.unshift({id:'#'+(1048+sim),name:names[sim%4],phone:'+234 810 ••• '+(1000+sim*137),items:'1× Chicken Shawarma, 1× Zobo',total:5700,area:'Ikoyi',ago:'now',status:'New',conf:94});
+$('#kOrders').textContent=24+sim;$('#callsToday').textContent=(18+sim)+' calls today';renderBoard();toast('New phone order landed');show('orders')};
+function renderBuilt(){ $('#built').innerHTML=built.map((x,i)=>`<div class="lineitem"><div><b>${x.name}</b><br><span class="conf">matched catalogue</span></div>
+<div class="stepper"><button data-q="${i},-1">−</button> <b class="mono">${x.qty}</b> <button data-q="${i},1">+</button></div><b class="mono">${naira(x.qty*x.price)}</b></div>`).join('');
+const sub=built.reduce((a,x)=>a+x.qty*x.price,0);$('#subtotal').textContent=naira(sub);$('#total').textContent=naira(sub+1500);
+$$('[data-q]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.q.split(',').map(Number);built[i].qty=Math.max(0,built[i].qty+d);renderBuilt()})}
+function renderTranscript(){$('#transcript').innerHTML=turns.map((t,i)=>`<div class="turn ${t[1]==='Countercall AI'?'agentturn':''} ${i===turns.length-1?'current':''}" data-turn="${i}">
+<small class="mono">${t[0]}</small> <b>${t[1]}</b><p style="margin:6px 0">${t[2]}</p></div>`).join('');
+$$('.turn').forEach(el=>el.onclick=()=>{$$('.turn').forEach(x=>x.classList.remove('current'));el.classList.add('current');toast('Turn highlighted · matching item checked')})}
+const script=[['01:04','Countercall AI','Delivery slot na 7:30 to 8pm. I go send SMS summary now.'],
+['01:15','Caller','Perfect, thank you.'],['01:18','Countercall AI','Thank you for calling Drake\u2019s Store. Your order don confirm.']];
+let si=0;setInterval(()=>{if(si<script.length&&$('#view-call').classList.contains('active')){turns.push(script[si]);$('#liveLine').textContent='“'+script[si][2]+'”';si++;renderTranscript()}},9000);
+$('#fixqty').onclick=()=>{built[2].qty=2;renderBuilt();$('#confidence').innerHTML='<span class="mint">✓ Drinks confirmed: 2</span>';toast('Quantity fixed to 2 drinks')};
+$('#mute').onclick=e=>{e.target.textContent=e.target.textContent.includes('Mute')?'Unmute agent':'Mute agent';toast('Agent mute toggled')};
+$('#takeover').onclick=()=>toast('You took over — agent paused, transcript still recording');
+$('#endcall').onclick=()=>toast('Call ended · summary saved to order #1048');
+$('#confirmBuilt').onclick=()=>{const o=orders[0];o.status='Confirmed';delete o.conf;renderBoard();renderQueue();toast('Order #1048 confirmed · '+$('#slot').value);show('orders')};
+function renderCatalogue(){$('#catalogue').innerHTML=catalogue.map((x,i)=>`<tr class="${x.stock?'':'soldout'}"><td><b>${x.name}</b></td>
+<td>₦<input class="price mono" type="number" value="${x.price}" data-price="${i}"></td>
+<td><button class="toggle ${x.stock?'on':''}" data-stock="${i}">${x.stock?'In stock':'Sold out'}</button></td><td>${x.prep}</td>
+<td><button class="toggle ${x.suggest?'on':''}" data-suggest="${i}">${x.suggest?'Suggest':'Off'}</button></td></tr>`).join('');
+$$('[data-stock]').forEach(b=>b.onclick=()=>{const x=catalogue[b.dataset.stock];x.stock=!x.stock;renderCatalogue();toast(x.name+(x.stock?' back in stock — agent can sell it':' sold out — agent stops offering it'))});
+$$('[data-suggest]').forEach(b=>b.onclick=()=>{const x=catalogue[b.dataset.suggest];x.suggest=!x.suggest;renderCatalogue()});
+$$('[data-price]').forEach(inp=>inp.onchange=()=>{catalogue[inp.dataset.price].price=+inp.value||0;toast('Price updated for agent')})}
+$('#addItem').onclick=()=>{catalogue.push({name:'New Item '+(catalogue.length+1),price:3000,stock:true,prep:'10m',suggest:false});renderCatalogue();toast('Item added — edit its price inline')};
+function renderQueue(){const ready=orders.filter(o=>['Confirmed','Preparing'].includes(o.status));
+$('#queue').innerHTML=ready.map(o=>`<div class="lineitem"><div><b class="mono">${o.id}</b> ${o.name}<br><span class="muted">${o.area} · ${o.status}</span></div>
+<select data-rider="${o.id}"><option>Assign rider</option><option>Musa</option><option>Peter</option><option>Aisha</option></select></div>`).join('')||'<p class="muted">Queue clear.</p>';
+$$('[data-rider]').forEach(s=>s.onchange=()=>{const o=orders.find(x=>x.id===s.dataset.rider);o.status='Out';renderBoard();renderQueue();toast(o.id+' out with '+s.value)})}
+$('#playGreeting').onclick=()=>{const u=new SpeechSynthesisUtterance("Hello, welcome to Drake's Store. What would you like to order today?");speechSynthesis.speak(u);toast('Playing greeting preview')};
+let secs=161;setInterval(()=>{secs++;const t=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');$('#timer').textContent=t;$('#timer2').textContent=t},1000);
+const cv=$('#wave'),ctx=cv.getContext('2d');let ph=0;
+(function draw(){ctx.clearRect(0,0,440,84);ctx.strokeStyle='#F22F46';ctx.lineWidth=3;ctx.beginPath();
+for(let x=0;x<440;x+=6){const y=42+Math.sin(x/22+ph)*18*Math.sin(x/90+ph/2);x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ph+=.08;requestAnimationFrame(draw)})();
+renderBoard();renderBuilt();renderTranscript();renderCatalogue();renderQueue();
+</script></body></html>
